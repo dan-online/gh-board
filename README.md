@@ -1,8 +1,10 @@
 # gh board
 
-A GitHub CLI extension for running an issue board on a GitHub project, built for repos where coding agents file and claim the work
+A gh extension that turns a GitHub Project into a work queue for you, your team and your coding agents
 
-It files issues with their project fields, checks an issue against its issue form before it moves to ready, and claims work by opening a branch, a worktree and a draft PR in one go. Everything lives on GitHub, so there's no local state to sync between machines.
+![Two people run gh board claim on the same issue a few seconds apart. The first is tagged WON and gets a worktree and a draft PR, the second is tagged LOST and is told who has the issue](docs/demo.gif)
+
+File issues with their project fields, pick the next one nothing blocks, and claim it with a lock only one claimer can win, whether that's you, a teammate or an agent. The winner gets a branch, a worktree and a draft PR in one go, and everyone else is told who got there first. Everything lives on GitHub, so there's no server to run and no local state to sync between machines.
 
 ## Installation
 
@@ -11,12 +13,7 @@ gh extension install dan-online/gh-board
 gh board doctor
 ```
 
-To move to a newer release, reinstall at its tag (a plain `gh extension upgrade` skips pinned installs):
-
-```sh
-gh extension remove board
-gh extension install dan-online/gh-board --pin vX.Y.Z
-```
+Upgrade with `gh extension upgrade board`.
 
 Board writes need the `project` scope (`gh auth refresh -s project`), write access to the project and push access to the repo. `gh board doctor` checks all of that.
 
@@ -64,6 +61,18 @@ If 43 is blocked only by 42 and 42 already has a claim PR, `gh board next` shows
 `gh board graph` draws open issues as sub-issue trees, each line with its Status, fields, open blockers, PRs and claim lock; `gh board graph 42` keeps only what connects to 42, `--mermaid` prints a chart GitHub renders, and `--json` gives the same data for scripts. `gh board show 42` prints one issue the same way, and `gh board link 42 --parent 7 --blocked-by 40` adds relations after filing.
 
 `gh board skill` prints a guide for agents, with the repo's own fields and forms filled in. Point your agent instructions at it rather than copying the commands around.
+
+## Why not just assign the issue?
+
+Assigning is a plain write, so two people or agents can both take the same issue and both start work, and GitHub doesn't document a conditional assign. A claim here is a ref push with a lease that expects the ref not to exist yet, so GitHub accepts one and the rest exit with `issue #42 was claimed first`.
+
+## How is this different from Beads?
+
+[Beads](https://github.com/gastownhall/beads) keeps issues in a Dolt database inside the repo and syncs it between machines through a Dolt remote. gh board keeps the board on GitHub Issues and Projects, next to the PRs, so people and agents work from the same board their reviewers already use.
+
+## Not for you if
+
+One person or one agent working alone doesn't need claims, so a TODO list is less setup. It also assumes GitHub Projects, so a team tracking work in Linear or Jira won't get much from it.
 
 ## Development
 
