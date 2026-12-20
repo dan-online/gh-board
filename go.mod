@@ -7,7 +7,7 @@ require (
 	github.com/cli/go-gh/v2 v2.17.0
 	github.com/gofri/go-github-ratelimit/v2 v2.0.2
 	go.yaml.in/yaml/v4 v4.0.0
-	golang.org/x/mod v0.43.0
+	golang.org/x/mod v0.44.0
 )
 
 require (
